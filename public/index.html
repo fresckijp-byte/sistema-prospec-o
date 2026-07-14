@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passeio em Dobro — Prospecção</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>">
+</head>
+<body>
+  <div class="app">
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⛵</div>
+        <div>
+          <div class="brand-name">Passeio em Dobro</div>
+          <div class="brand-sub">Prospecção de clientes</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Categorias</div>
+      <nav class="nav" id="categoryNav">
+        <button class="nav-item active" data-category="barco">
+          <span class="nav-icon">🚤</span>
+          <span class="nav-text">Passeio de Barco</span>
+          <span class="nav-tags">
+            <span class="tag-main">principal</span>
+            <span class="nav-count" data-count="barco">0</span>
+          </span>
+        </button>
+        <button class="nav-item" data-category="gastronomico">
+          <span class="nav-icon">🍽️</span>
+          <span class="nav-text">Gastronômico</span>
+          <span class="nav-tags"><span class="nav-count" data-count="gastronomico">0</span></span>
+        </button>
+        <button class="nav-item" data-category="cultural">
+          <span class="nav-icon">🏛️</span>
+          <span class="nav-text">Cultural</span>
+          <span class="nav-tags"><span class="nav-count" data-count="cultural">0</span></span>
+        </button>
+        <button class="nav-item" data-category="ecologico">
+          <span class="nav-icon">🌿</span>
+          <span class="nav-text">Ecológico / Ecoturismo</span>
+          <span class="nav-tags"><span class="nav-count" data-count="ecologico">0</span></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-ghost" id="btnExportAll">⬇️ Exportar todos (CSV)</button>
+        <button class="btn-ghost" id="btnSettings">⚙️ Configurar API</button>
+      </div>
+    </aside>
+
+    <!-- ===================== MAIN ===================== -->
+    <main class="main">
+      <header class="main-header">
+        <div>
+          <h1 id="categoryTitle">Passeio de Barco</h1>
+          <p class="subtitle">Encontre empresas de passeio no Google Maps e transforme em leads.</p>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="search">🔍 Buscar</button>
+          <button class="tab" data-tab="leads">📋 Leads salvos <span class="pill" id="leadsTabCount">0</span></button>
+        </div>
+      </header>
+
+      <!-- ---------- ABA BUSCA ---------- -->
+      <section class="panel" id="panel-search">
+        <form class="search-bar" id="searchForm">
+          <div class="field grow">
+            <label for="cityInput">Cidade / região</label>
+            <input type="text" id="cityInput" placeholder="Ex.: Balneário Camboriú, SC" autocomplete="off" required>
+          </div>
+          <div class="field grow">
+            <label for="termInput">Termo personalizado <span class="muted">(opcional — substitui os termos padrão)</span></label>
+            <input type="text" id="termInput" placeholder="Ex.: passeio de veleiro" autocomplete="off">
+          </div>
+          <button type="submit" class="btn-primary" id="btnSearch">Buscar no Maps</button>
+        </form>
+
+        <div class="hint" id="searchHint"></div>
+
+        <div class="loading hidden" id="loading">
+          <div class="boat-loader">🚤</div>
+          <p>Navegando pelo Google Maps... isso pode levar alguns segundos.</p>
+        </div>
+
+        <div class="results-toolbar hidden" id="resultsToolbar">
+          <div class="results-info" id="resultsInfo"></div>
+          <div class="results-actions">
+            <button class="btn-secondary" id="btnSaveSelected" disabled>Salvar selecionados</button>
+            <button class="btn-primary" id="btnSaveAll">💾 Salvar todos os novos</button>
+          </div>
+        </div>
+
+        <div class="table-wrap hidden" id="resultsTableWrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th class="col-check"><input type="checkbox" id="checkAll" title="Selecionar todos"></th>
+                <th>Empresa</th>
+                <th>Avaliação</th>
+                <th>Telefone</th>
+                <th>Site</th>
+                <th>Endereço</th>
+                <th>Maps</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="empty" id="searchEmpty">
+          <div class="empty-icon">🗺️</div>
+          <h3>Comece uma busca</h3>
+          <p>Digite a cidade onde você quer prospectar e clique em <strong>Buscar no Maps</strong>.<br>
+             Serão usados vários termos de busca da categoria automaticamente.</p>
+        </div>
+      </section>
+
+      <!-- ---------- ABA LEADS ---------- -->
+      <section class="panel hidden" id="panel-leads">
+        <div class="results-toolbar">
+          <div class="results-info" id="leadsInfo"></div>
+          <div class="results-actions">
+            <select id="statusFilter" class="select">
+              <option value="">Todos os status</option>
+              <option value="novo">🔵 Novo</option>
+              <option value="contatado">🟡 Contatado</option>
+              <option value="interessado">🟢 Interessado</option>
+              <option value="fechado">✅ Fechado</option>
+              <option value="descartado">⚪ Descartado</option>
+            </select>
+            <button class="btn-secondary" id="btnExportCategory">⬇️ Exportar CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="leadsTableWrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Empresa</th>
+                <th>Cidade</th>
+                <th>Telefone</th>
+                <th>Site</th>
+                <th>Avaliação</th>
+                <th>Status</th>
+                <th>Notas</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="leadsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="empty hidden" id="leadsEmpty">
+          <div class="empty-icon">📭</div>
+          <h3>Nenhum lead salvo ainda</h3>
+          <p>Faça uma busca na aba <strong>Buscar</strong> e salve os resultados para vê-los aqui.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================== MODAL CONFIG ===================== -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal">
+      <h2>⚙️ Configurar Google Places API</h2>
+      <p class="modal-text">
+        Para buscar dados do Google Maps é preciso uma chave da <strong>Places API (New)</strong>.
+        Crie a sua no <a href="https://console.cloud.google.com/google/maps-apis" target="_blank" rel="noopener">Google Cloud Console</a>:
+        ative a <em>Places API (New)</em> e gere uma chave em "Credenciais".
+      </p>
+      <div class="field">
+        <label for="apiKeyInput">Chave da API</label>
+        <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off">
+      </div>
+      <div class="modal-status" id="apiKeyStatus"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnCloseSettings">Fechar</button>
+        <button class="btn-primary" id="btnSaveKey">Salvar chave</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
